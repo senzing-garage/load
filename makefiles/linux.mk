@@ -6,6 +6,8 @@
 
 LD_LIBRARY_PATH ?= /opt/senzing/er/lib
 SENZING_TOOLS_DATABASE_URL ?= sqlite3://na:na@nowhere/tmp/sqlite/G2C.db
+# The SQLite file named by SENZING_TOOLS_DATABASE_URL; empty for other databases.
+SENZING_TOOLS_DATABASE_FILE = $(patsubst sqlite3://na:na@nowhere%,%,$(filter sqlite3://na:na@nowhere%,$(SENZING_TOOLS_DATABASE_URL)))
 PATH := $(MAKEFILE_DIRECTORY)/bin:/$(HOME)/go/bin:$(PATH)
 
 # -----------------------------------------------------------------------------
@@ -30,7 +32,7 @@ clean-osarch-specific:
 .PHONY: check-coverage-osarch-specific
 check-coverage-osarch-specific: export SENZING_LOG_LEVEL=TRACE
 check-coverage-osarch-specific:
-	@test -f /tmp/sqlite/G2C.db || { echo "/tmp/sqlite/G2C.db not found. Run 'make clean setup' first."; exit 1; }
+	$(if $(SENZING_TOOLS_DATABASE_FILE),@test -f $(SENZING_TOOLS_DATABASE_FILE) || { echo "$(SENZING_TOOLS_DATABASE_FILE) not found. Run 'make clean setup' first."; exit 1; })
 	@go test -p 1 ./... -coverprofile=./cover.out -covermode=atomic -coverpkg=./...
 	@$(GOBIN)/go-test-coverage --config=.github/coverage/testcoverage.yaml
 

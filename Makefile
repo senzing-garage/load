@@ -104,7 +104,17 @@ setup: setup-osarch-specific
 # -----------------------------------------------------------------------------
 
 .PHONY: lint
-lint: golangci-lint govulncheck cspell
+lint: golangci-lint govulncheck cspell lint-coverage-configs
+
+
+# The per-OS go-test-coverage configs must stay byte-identical.
+# Compared inside make so it also works where `cmp` is unavailable.
+COVERAGE_CONFIG := $(file < .github/coverage/testcoverage.yaml)
+.PHONY: lint-coverage-configs
+lint-coverage-configs:
+	$(if $(subst $(COVERAGE_CONFIG),,$(file < .github/coverage/testcoverage-darwin.yaml))$(subst $(file < .github/coverage/testcoverage-darwin.yaml),,$(COVERAGE_CONFIG)),$(error .github/coverage/testcoverage-darwin.yaml differs from testcoverage.yaml))
+	$(if $(subst $(COVERAGE_CONFIG),,$(file < .github/coverage/testcoverage-windows.yaml))$(subst $(file < .github/coverage/testcoverage-windows.yaml),,$(COVERAGE_CONFIG)),$(error .github/coverage/testcoverage-windows.yaml differs from testcoverage.yaml))
+	@echo "Coverage configs are identical."
 
 # -----------------------------------------------------------------------------
 # Build
