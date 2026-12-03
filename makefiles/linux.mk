@@ -27,6 +27,14 @@ clean-osarch-specific:
 	@docker-compose -f docker-compose.test.yaml down 2> /dev/null || true
 
 
+.PHONY: check-coverage-osarch-specific
+check-coverage-osarch-specific: export SENZING_LOG_LEVEL=TRACE
+check-coverage-osarch-specific:
+	@test -f /tmp/sqlite/G2C.db || { echo "/tmp/sqlite/G2C.db not found. Run 'make clean setup' first."; exit 1; }
+	@go test -p 1 ./... -coverprofile=./cover.out -covermode=atomic -coverpkg=./...
+	@$(GOBIN)/go-test-coverage --config=.github/coverage/testcoverage.yaml
+
+
 .PHONY: coverage-osarch-specific
 coverage-osarch-specific: export SENZING_LOG_LEVEL=TRACE
 coverage-osarch-specific:

@@ -22,6 +22,13 @@ clean-osarch-specific:
 	@docker-compose -f docker-compose.test.yaml down
 
 
+.PHONY: check-coverage-osarch-specific
+check-coverage-osarch-specific: export SENZING_LOG_LEVEL=TRACE
+check-coverage-osarch-specific:
+	@go test -p 1 ./... -coverprofile=./cover.out -covermode=atomic -coverpkg=./...
+	@$(GOBIN)/go-test-coverage --config=.github/coverage/testcoverage-windows.yaml
+
+
 .PHONY: coverage-osarch-specific
 coverage-osarch-specific:
 	@go test -v -coverprofile=coverage.out -p 1 ./...
