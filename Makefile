@@ -38,6 +38,9 @@ PATH := $(MAKEFILE_DIRECTORY)/bin:$(PATH)
 GO_OSARCH = $(subst /, ,$@)
 GO_OS = $(word 1, $(GO_OSARCH))
 GO_ARCH = $(word 2, $(GO_OSARCH))
+# The Go os-arch of this machine, e.g. linux-amd64. GO_OS/GO_ARCH only work in
+# build targets named like linux/amd64.
+GO_HOST_OSARCH = $(shell go env GOOS)-$(shell go env GOARCH)
 
 # Conditional assignment. ('?=')
 # Can be overridden with "export"
@@ -108,13 +111,8 @@ lint: golangci-lint govulncheck cspell lint-coverage-configs
 
 
 # The per-OS go-test-coverage configs must stay byte-identical.
-# Compared inside make so it also works where `cmp` is unavailable.
-COVERAGE_CONFIG := $(file < .github/coverage/testcoverage.yaml)
 .PHONY: lint-coverage-configs
-lint-coverage-configs:
-	$(if $(subst $(COVERAGE_CONFIG),,$(file < .github/coverage/testcoverage-darwin.yaml))$(subst $(file < .github/coverage/testcoverage-darwin.yaml),,$(COVERAGE_CONFIG)),$(error .github/coverage/testcoverage-darwin.yaml differs from testcoverage.yaml))
-	$(if $(subst $(COVERAGE_CONFIG),,$(file < .github/coverage/testcoverage-windows.yaml))$(subst $(file < .github/coverage/testcoverage-windows.yaml),,$(COVERAGE_CONFIG)),$(error .github/coverage/testcoverage-windows.yaml differs from testcoverage.yaml))
-	@echo "Coverage configs are identical."
+lint-coverage-configs: lint-coverage-configs-osarch-specific
 
 # -----------------------------------------------------------------------------
 # Build
