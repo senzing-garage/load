@@ -24,6 +24,7 @@
     "esbenp",
     "examplepackage",
     "exhaustruct",
+    "GOBIN",
     "godoc",
     "golangci",
     "gomod",

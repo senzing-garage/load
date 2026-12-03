@@ -88,7 +88,7 @@ When a Pull Request is made against the `main` branch,
 this action runs `go test` with coverage testing on macOS.
 
 - [Go Test Darwin GitHub Action]
-  - Configuration: [testcoverage.yaml]
+  - Configuration: [testcoverage-darwin.yaml]
   - Uses:
     - [actions/checkout]
     - [actions/setup-go]
@@ -118,7 +118,7 @@ When a Pull Request is made against the `main` branch,
 this action runs `go test` with coverage testing on Windows.
 
 - [Go Test Windows GitHub Action]
-  - Configuration: [testcoverage.yaml]
+  - Configuration: [testcoverage-windows.yaml]
   - Uses:
     - [actions/checkout]
     - [actions/setup-go]
@@ -212,4 +212,6 @@ this action moves the PR on the "Garage" project board to "Done".
 [senzing-factory/github-action-install-senzing-sdk]: https://github.com/senzing-factory/github-action-install-senzing-sdk
 [senzing-factory/github-action-make-go-tag]: https://github.com/senzing-factory/github-action-make-go-tag
 [super-linter]: https://github.com/super-linter/super-linter
+[testcoverage-darwin.yaml]: ../coverage/README.md#testcoverage-darwinyaml
+[testcoverage-windows.yaml]: ../coverage/README.md#testcoverage-windowsyaml
 [testcoverage.yaml]: ../coverage/README.md#testcoverageyaml

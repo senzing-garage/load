@@ -10,6 +10,8 @@ LD_LIBRARY_PATH ?= $(SENZING_TOOLS_SENZING_DIRECTORY)/lib:/opt/homebrew/lib
 DYLD_LIBRARY_PATH := $(LD_LIBRARY_PATH)
 PATH := $(MAKEFILE_DIRECTORY)/bin:/$(HOME)/go/bin:$(PATH)
 SENZING_TOOLS_DATABASE_URL ?= sqlite3://na:na@nowhere/tmp/sqlite/G2C.db
+# The SQLite file named by SENZING_TOOLS_DATABASE_URL; empty for other databases.
+SENZING_TOOLS_DATABASE_FILE = $(firstword $(subst ?, ,$(patsubst sqlite3://na:na@nowhere%,%,$(filter sqlite3://na:na@nowhere%,$(SENZING_TOOLS_DATABASE_URL)))))
 
 # -----------------------------------------------------------------------------
 # OS specific targets
@@ -30,10 +32,25 @@ clean-osarch-specific:
 	@docker-compose -f docker-compose.test.yaml down 2> /dev/null || true
 
 
+.PHONY: check-coverage-osarch-specific
+check-coverage-osarch-specific: export SENZING_LOG_LEVEL=TRACE
+check-coverage-osarch-specific:
+	$(if $(SENZING_TOOLS_DATABASE_FILE),@test -f '$(SENZING_TOOLS_DATABASE_FILE)' || { echo "$(SENZING_TOOLS_DATABASE_FILE) not found. Run 'make clean setup' first."; exit 1; })
+	@go test -exec macos_exec_dyld.sh -p 1 ./... -coverprofile=./cover.out -covermode=atomic -coverpkg=./...
+	@$(GOBIN)/go-test-coverage --config=.github/coverage/testcoverage-darwin.yaml
+
+
+.PHONY: lint-coverage-configs-osarch-specific
+lint-coverage-configs-osarch-specific:
+	@cmp -s .github/coverage/testcoverage.yaml .github/coverage/testcoverage-darwin.yaml || { echo ".github/coverage/testcoverage-darwin.yaml differs from testcoverage.yaml"; exit 1; }
+	@cmp -s .github/coverage/testcoverage.yaml .github/coverage/testcoverage-windows.yaml || { echo ".github/coverage/testcoverage-windows.yaml differs from testcoverage.yaml"; exit 1; }
+	@echo "Coverage configs are identical."
+
+
 .PHONY: coverage-osarch-specific
 coverage-osarch-specific: export SENZING_LOG_LEVEL=TRACE
 coverage-osarch-specific:
-	@go test -v -coverprofile=coverage.out -p 1 ./...
+	@go test -exec macos_exec_dyld.sh -v -coverprofile=coverage.out -p 1 ./...
 	@go tool cover -html="coverage.out" -o coverage.html
 	@open file://$(MAKEFILE_DIRECTORY)/coverage.html
 
@@ -70,9 +87,9 @@ run-osarch-specific:
 
 .PHONY: setup-osarch-specific
 setup-osarch-specific:
-	@mkdir /tmp/sqlite
+	@mkdir -p /tmp/sqlite
 	@cp testdata/sqlite/G2C.db /tmp/sqlite/G2C.db
-	@mkdir -p $(TARGET_DIRECTORY)/$(GO_OS)-$(GO_ARCH) || true
+	@mkdir -p $(TARGET_DIRECTORY)/$(GO_HOST_OSARCH)
 
 
 .PHONY: test-osarch-specific
