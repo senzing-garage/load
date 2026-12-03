@@ -152,7 +152,17 @@ Create a code coverage map.
 
    A web-browser will show the results of the coverage.
    The goal is to have over 80% coverage.
-   Anything less needs to be reflected in [testcoverage.yaml].
+   Coverage is reported but not enforced:
+   every threshold in [testcoverage.yaml] is 0, so CI does not fail on low coverage.
+
+1. Run the same coverage check CI runs.
+   Example:
+
+   ```console
+   cd ${GIT_REPOSITORY_DIR}
+   make clean setup check-coverage
+
+   ```
 
 ## Documentation
 

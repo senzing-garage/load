@@ -38,6 +38,9 @@ PATH := $(MAKEFILE_DIRECTORY)/bin:$(PATH)
 GO_OSARCH = $(subst /, ,$@)
 GO_OS = $(word 1, $(GO_OSARCH))
 GO_ARCH = $(word 2, $(GO_OSARCH))
+# The Go os-arch of this machine, e.g. linux-amd64. GO_OS/GO_ARCH only work in
+# build targets named like linux/amd64.
+GO_HOST_OSARCH = $(shell go env GOOS)-$(shell go env GOARCH)
 
 # Conditional assignment. ('?=')
 # Can be overridden with "export"
@@ -104,7 +107,12 @@ setup: setup-osarch-specific
 # -----------------------------------------------------------------------------
 
 .PHONY: lint
-lint: golangci-lint govulncheck cspell
+lint: golangci-lint govulncheck cspell lint-coverage-configs
+
+
+# The per-OS go-test-coverage configs must stay byte-identical.
+.PHONY: lint-coverage-configs
+lint-coverage-configs: lint-coverage-configs-osarch-specific
 
 # -----------------------------------------------------------------------------
 # Build
@@ -185,10 +193,7 @@ coverage: coverage-osarch-specific
 
 
 .PHONY: check-coverage
-check-coverage: export SENZING_LOG_LEVEL=TRACE
-check-coverage:
-	@go test ./... -coverprofile=./cover.out -covermode=atomic -coverpkg=./...
-	@${GOBIN}/go-test-coverage --config=.github/coverage/testcoverage.yaml
+check-coverage: check-coverage-osarch-specific
 
 # -----------------------------------------------------------------------------
 # Documentation
